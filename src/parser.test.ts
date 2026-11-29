@@ -448,6 +448,49 @@ describe('MTextParser', () => {
         [TokenType.WORD, '2'],
       ]);
     });
+
+    it('keeps pending words before caret-encoded ^J and ^I', () => {
+      let parser = new MTextParser('abc^Jdef');
+      let tokens = Array.from(parser.parse());
+      expect(tokens.map(t => [t.type, t.data])).toEqual([
+        [TokenType.WORD, 'abc'],
+        [TokenType.NEW_PARAGRAPH, null],
+        [TokenType.WORD, 'def'],
+      ]);
+
+      parser = new MTextParser('abc^J');
+      tokens = Array.from(parser.parse());
+      expect(tokens.map(t => [t.type, t.data])).toEqual([
+        [TokenType.WORD, 'abc'],
+        [TokenType.NEW_PARAGRAPH, null],
+      ]);
+
+      parser = new MTextParser('1.^Ifirst\\P2.^Isecond');
+      tokens = Array.from(parser.parse());
+      expect(tokens.map(t => [t.type, t.data])).toEqual([
+        [TokenType.WORD, '1.'],
+        [TokenType.TABULATOR, null],
+        [TokenType.WORD, 'first'],
+        [TokenType.NEW_PARAGRAPH, null],
+        [TokenType.WORD, '2.'],
+        [TokenType.TABULATOR, null],
+        [TokenType.WORD, 'second'],
+      ]);
+
+      parser = new MTextParser('^Jdef');
+      tokens = Array.from(parser.parse());
+      expect(tokens.map(t => [t.type, t.data])).toEqual([
+        [TokenType.NEW_PARAGRAPH, null],
+        [TokenType.WORD, 'def'],
+      ]);
+
+      parser = new MTextParser('^Ifirst');
+      tokens = Array.from(parser.parse());
+      expect(tokens.map(t => [t.type, t.data])).toEqual([
+        [TokenType.TABULATOR, null],
+        [TokenType.WORD, 'first'],
+      ]);
+    });
   });
 
   describe('formatting', () => {

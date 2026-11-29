@@ -1702,14 +1702,18 @@ export class MTextParser {
               // Space
               word += '^';
             } else if (code === 73) {
-              // Tab
+              // Tab (^I) — flush pending word first, same as raw `\t`
               if (word) {
+                followupToken = TokenType.TABULATOR;
+                followupData = null;
                 return [wordToken, word];
               }
               return [TokenType.TABULATOR, null];
             } else if (code === 74) {
-              // Line feed
+              // Line feed (^J) — flush pending word first, same as raw `\n`
               if (word) {
+                followupToken = TokenType.NEW_PARAGRAPH;
+                followupData = null;
                 return [wordToken, word];
               }
               return [TokenType.NEW_PARAGRAPH, null];
